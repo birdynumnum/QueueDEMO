@@ -10,7 +10,6 @@ namespace QueueDEMO.AzureQueueStorage
         private readonly QueueClient _queueClient;
         private QueueMessage? _lastPeekedMessage;
 
-
         public AzureStorageQueue(IConfiguration configuration)
         {
             string connectionString = configuration.GetValue<string>("AzureWebJobsStorage");
@@ -18,7 +17,7 @@ namespace QueueDEMO.AzureQueueStorage
 
             _queueClient = new QueueClient(connectionString, queueName);
 
-            // Ensure queue exists
+            // Ensure queue exists - try-catch could be used here?
             _queueClient.CreateIfNotExists();
         }
 
@@ -32,7 +31,6 @@ namespace QueueDEMO.AzureQueueStorage
             if (_lastPeekedMessage == null)
                 return;
 
-            // To delete, we must actually retrieve (dequeue) message, not just peek
             var messages = await _queueClient.ReceiveMessagesAsync(1);
             if (messages.Value.Length > 0)
             {
@@ -45,7 +43,6 @@ namespace QueueDEMO.AzureQueueStorage
 
         public async Task<string> PeekMessage()
         {
-            // Peek only looks without locking or deleting
             var peekedMessage = await _queueClient.PeekMessagesAsync(1);
 
             if (peekedMessage.Value.Length > 0)
